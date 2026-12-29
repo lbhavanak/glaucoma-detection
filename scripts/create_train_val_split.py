@@ -1,23 +1,90 @@
+
 from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-# Metadata file
+# ==========================================
+# 1. Define file paths
+# ==========================================
+
 metadata_file = Path(
     r"C:\Users\HP\Downloads\glaucoma_project\processed_data\classification_metadata.csv"
 )
 
-# Read metadata
+output_file = Path(
+    r"C:\Users\HP\Downloads\glaucoma_project\processed_data\classification_metadata_split.csv"
+)
+
+# ==========================================
+# 2. Read metadata
+# ==========================================
+
 df = pd.read_csv(metadata_file)
 
-# Separate train and test
+print("Total images:", len(df))
+print("\nOriginal split distribution:")
+print(df["split"].value_counts())
+
+# ==========================================
+# 3. Check required columns
+# ==========================================
+
+required_columns = ["split", "label", "dataset"]
+
+missing_columns = [
+    col for col in required_columns if col not in df.columns
+]
+
+if missing_columns:
+    raise ValueError(f"Missing columns: {missing_columns}")
+
+# ==========================================
+# 4. Check missing values
+# ==========================================
+
+print("\nMissing values:")
+print(df.isnull().sum())
+
+if df["label"].isnull().any():
+    raise ValueError("Missing labels found!")
+
+# ==========================================
+# 5. Check duplicate image paths
+# ==========================================
+
+# Detect a suitable image identifier column
+image_column = next(
+    (col for col in ["image_path", "filepath", "file_path", "image"]
+     if col in df.columns),
+    None
+)
+
+if image_column:
+    print(
+        "\nDuplicate image paths:",
+        df[image_column].duplicated().sum()
+    )
+
+    if df[image_column].duplicated().any():
+        raise ValueError("Duplicate image paths found!")
+
+# ==========================================
+# 6. Separate original training and test data
+# ==========================================
+
 train_df = df[df["split"] == "train"].copy()
 test_df = df[df["split"] == "test"].copy()
 
-print("Original training images:", len(train_df))
+if train_df.empty or test_df.empty:
+    raise ValueError("Training or testing dataset is empty!")
+
+print("\nOriginal training images:", len(train_df))
 print("Test images:", len(test_df))
 
-# Create stratified train-validation split
+# ==========================================
+# 7. Create stratified train-validation split
+# ==========================================
+
 train_part, val_part = train_test_split(
     train_df,
     test_size=0.20,
@@ -25,12 +92,18 @@ train_part, val_part = train_test_split(
     stratify=train_df["label"]
 )
 
-# Set split names
+# ==========================================
+# 8. Assign split names
+# ==========================================
+
 train_part["split"] = "train"
 val_part["split"] = "val"
 test_df["split"] = "test"
 
-# Combine everything
+# ==========================================
+# 9. Combine all datasets
+# ==========================================
+
 final_df = pd.concat(
     [train_part, val_part, test_df],
     ignore_index=True
@@ -42,22 +115,64 @@ final_df = final_df.sample(
     random_state=42
 ).reset_index(drop=True)
 
-# Save
-output_file = Path(
-    r"C:\Users\HP\Downloads\glaucoma_project\processed_data\classification_metadata_split.csv"
-)
+# ==========================================
+# 10. Display final split counts
+# ==========================================
 
-final_df.to_csv(output_file, index=False)
-
-# Display results
 print("\nFinal split counts:")
 print(final_df["split"].value_counts())
 
-print("\nSplit + Label:")
-print(pd.crosstab(final_df["split"], final_df["label"]))
+# ==========================================
+# 11. Display split and label distribution
+# ==========================================
+
+print("\nSplit + Label counts:")
+print(
+    pd.crosstab(
+        final_df["split"],
+        final_df["label"]
+    )
+)
+
+# Display percentages
+print("\nSplit + Label percentages:")
+print(
+    pd.crosstab(
+        final_df["split"],
+        final_df["label"],
+        normalize="index"
+    ).round(3) * 100
+)
+
+# ==========================================
+# 12. Display dataset distribution
+# ==========================================
 
 print("\nDataset + Split:")
-print(pd.crosstab(final_df["dataset"], final_df["split"]))
+print(
+    pd.crosstab(
+        final_df["dataset"],
+        final_df["split"]
+    )
+)
 
-print("\nSaved to:")
-print(output_file)
+# ==========================================
+# 13. Verify total image count
+# ==========================================
+
+print("\nOriginal image count:", len(df))
+print("Final image count:", len(final_df))
+
+assert len(df) == len(final_df), "Image count mismatch!"
+
+# ==========================================
+# 14. Save final metadata
+# ==========================================
+
+final_df.to_csv(
+    output_file,
+    index=False
+)
+
+print("\nFinal metadata saved successfully!")
+print("Saved to:", output_file)

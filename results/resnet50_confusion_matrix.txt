@@ -1,0 +1,3 @@
+Rows: actual [normal, glaucoma]
+Columns: predicted [normal, glaucoma]
+[[np.int64(162), np.int64(31)], [np.int64(33), np.int64(140)]]

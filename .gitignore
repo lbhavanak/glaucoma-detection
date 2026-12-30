@@ -1,15 +1,29 @@
-# Python virtual environment
+# Virtual environment
 .venv/
 
 # Python cache
 __pycache__/
-*.pyc
+*.py[cod]
 
-# Trained models
-models/
+# Jupyter
+.ipynb_checkpoints/
 
-# Processed datasets
+# Logs
+*.log
+
+# Environment variables
+.env
+
+# IDE files
+.vscode/
+.idea/
+
+# Dataset files
 processed_data/
 
-# Temporary files
-*.log
+# Model files
+models/
+!models/
+models/*
+!models/resnet50_glaucoma.keras
+!models/efficientnetb0_glaucoma.keras

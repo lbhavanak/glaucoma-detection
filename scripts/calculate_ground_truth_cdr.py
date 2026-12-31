@@ -1,3 +1,4 @@
+
 import os
 import numpy as np
 from PIL import Image
@@ -24,8 +25,8 @@ OUTPUT_FILE = os.path.join(
 )
 
 
-def calculate_vertical_diameter(mask, class_id):
-    rows = np.where(mask == class_id)[0]
+def calculate_vertical_diameter(region):
+    rows = np.where(region)[0]
 
     if len(rows) == 0:
         return 0
@@ -47,13 +48,16 @@ print("Calculating ground-truth CDR...")
 for index, filename in enumerate(files, start=1):
 
     mask_path = os.path.join(GROUND_TRUTH_MASKS, filename)
-
     mask = np.array(Image.open(mask_path))
 
     # Class 0 = optic cup
-    # Class 1 = optic disc
-    cup_diameter = calculate_vertical_diameter(mask, 0)
-    disc_diameter = calculate_vertical_diameter(mask, 1)
+    # Classes 0 + 1 = complete optic disc
+
+    cup_region = (mask == 0)
+    disc_region = np.isin(mask, [0, 1])
+
+    cup_diameter = calculate_vertical_diameter(cup_region)
+    disc_diameter = calculate_vertical_diameter(disc_region)
 
     if disc_diameter > 0:
         cdr = cup_diameter / disc_diameter

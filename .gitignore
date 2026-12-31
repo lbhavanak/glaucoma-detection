@@ -27,3 +27,14 @@ models/
 models/*
 !models/resnet50_glaucoma.keras
 !models/efficientnetb0_glaucoma.keras
+# Flask generated files
+static/uploads/*
+static/results/*
+
+# Temporary comparison images
+*_comparison.png
+brightness_failure_comparison.png
+val_image_comparison.png
+
+# Python temporary files
+*.tmp
